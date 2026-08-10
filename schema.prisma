@@ -49,3 +49,58 @@ model FavoriteQuery {
 
   @@unique([guildId, name])
 }
+
+// --- fork additions below this line ---
+// Kept append-only so `git rebase upstream/master` stays conflict-free.
+
+/// A named, user-built playlist. Created by snapshotting the current queue.
+model Playlist {
+  id        Int             @id @default(autoincrement())
+  guildId   String
+  authorId  String
+  name      String
+  tracks    PlaylistTrack[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([guildId, name])
+}
+
+/// One track in a playlist. Columns mirror SongMetadata so a stored track can be
+/// replayed directly without re-resolving it (no YouTube API quota spent).
+model PlaylistTrack {
+  id             Int      @id @default(autoincrement())
+  playlistId     Int
+  playlist       Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  position       Int
+  title          String
+  artist         String
+  url            String
+  length         Int
+  offset         Int
+  isLive         Boolean
+  thumbnailUrl   String?
+  source         Int
+  playlistTitle  String?
+  playlistSource String?
+
+  @@index([playlistId])
+}
+
+/// A track that actually started playing. Pruned to the newest N rows per guild.
+model PlayHistory {
+  id           Int      @id @default(autoincrement())
+  guildId      String
+  playedAt     DateTime @default(now())
+  requestedBy  String
+  title        String
+  artist       String
+  url          String
+  length       Int
+  offset       Int
+  isLive       Boolean
+  thumbnailUrl String?
+  source       Int
+
+  @@index([guildId, playedAt])
+}

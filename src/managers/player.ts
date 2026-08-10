@@ -1,6 +1,9 @@
 import {inject, injectable} from 'inversify';
 import {TYPES} from '../types.js';
 import Player from '../services/player.js';
+// Fork addition: subclass that records play history. Behaves identically to Player
+// otherwise, so nothing else in the codebase needs to know about it.
+import RecordingPlayer from '../services/recording-player.js';
 import FileCacheProvider from '../services/file-cache.js';
 import type YoutubeAPI from '../services/youtube-api.js';
 
@@ -21,7 +24,7 @@ export default class {
     let player = this.guildPlayers.get(guildId);
 
     if (!player) {
-      player = new Player(
+      player = new RecordingPlayer(
         this.fileCache,
         guildId,
         async song => this.youtubeAPI.findAudioFallback(song),
