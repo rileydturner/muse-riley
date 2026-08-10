@@ -178,7 +178,7 @@ describe('AddQueryToQueue skip semantics', () => {
     expect(player.connect).toHaveBeenCalledOnce();
     expect(player.play).toHaveBeenCalledOnce();
     expect(player.forward).not.toHaveBeenCalled();
-    expect(interaction.editReply).toHaveBeenLastCalledWith('u betcha, **New song** added to the queue');
+    expect(interaction.editReply).toHaveBeenLastCalledWith('**New song** added to the queue');
   });
 
   it('skips a pre-existing current track and reports the skip with correct spacing', async () => {
@@ -191,7 +191,7 @@ describe('AddQueryToQueue skip semantics', () => {
 
     expect(forward).toHaveBeenCalledWith(1);
     expect(player.getCurrent()?.title).toBe('New song');
-    expect(interaction.editReply).toHaveBeenLastCalledWith('u betcha, **New song** added to the queue and current track skipped');
+    expect(interaction.editReply).toHaveBeenLastCalledWith('**New song** added to the queue and current track skipped');
   });
 
   it('does not skip after the captured current entry advances while song lookup is blocked', async () => {
@@ -219,7 +219,7 @@ describe('AddQueryToQueue skip semantics', () => {
     expect(player.getCurrent()?.title).toBe('Already upcoming');
     expect(player.getQueue().map(song => song.title)).toEqual(['New song']);
     expect(forward).not.toHaveBeenCalled();
-    expect(interaction.editReply).toHaveBeenLastCalledWith('u betcha, **New song** added to the queue');
+    expect(interaction.editReply).toHaveBeenLastCalledWith('**New song** added to the queue');
   });
 
   it('does not skip the new current song after the captured entry disappears during song lookup', async () => {
@@ -244,7 +244,7 @@ describe('AddQueryToQueue skip semantics', () => {
     expect(player.getCurrent()?.title).toBe('New song');
     expect(player.getQueue()).toEqual([]);
     expect(forward).not.toHaveBeenCalled();
-    expect(interaction.editReply).toHaveBeenLastCalledWith('u betcha, **New song** added to the queue');
+    expect(interaction.editReply).toHaveBeenLastCalledWith('**New song** added to the queue');
   });
 
   it('does not treat a looped reuse of the same song object as the captured queue entry', async () => {
@@ -271,7 +271,7 @@ describe('AddQueryToQueue skip semantics', () => {
     expect(player.getCurrent()).toBe(repeatedSong);
     expect(player.getQueue().map(song => song.title)).toEqual(['New song']);
     expect(forward).not.toHaveBeenCalled();
-    expect(interaction.editReply).toHaveBeenLastCalledWith('u betcha, **New song** added to the queue');
+    expect(interaction.editReply).toHaveBeenLastCalledWith('**New song** added to the queue');
   });
 });
 

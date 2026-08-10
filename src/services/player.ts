@@ -626,7 +626,10 @@ export default class {
     if (error instanceof YtDlpMediaUnavailableError || isGone) {
       const detail = error instanceof Error ? error.message : 'media returned HTTP 410';
       console.warn(`Skipping unplayable YouTube track for guild ${this.guildId}: ${detail}`);
-      await this.advancePastUnplayableTrack();
+      const reason = error instanceof YtDlpMediaUnavailableError && error.reason === 'age-restricted'
+        ? 'YouTube says it\'s age-restricted'
+        : 'YouTube says it\'s unavailable';
+      await this.advancePastUnplayableTrack(reason);
       return;
     }
 
@@ -771,8 +774,12 @@ export default class {
     await entersState(voiceConnection, VoiceConnectionStatus.Ready, 60_000);
   }
 
-  private async advancePastUnplayableTrack(): Promise<void> {
+  private async advancePastUnplayableTrack(reason: string): Promise<void> {
+    const skippedSong = this.getCurrent();
+
     this.manualForward(1);
+
+    await this.announceSkippedTrack(skippedSong, reason);
 
     if (!this.getCurrent()) {
       await this.finishQueue();
@@ -780,6 +787,20 @@ export default class {
     }
 
     await this.play();
+  }
+
+  private async announceSkippedTrack(song: QueuedSong | null, reason: string): Promise<void> {
+    if (!song || !this.currentChannel) {
+      return;
+    }
+
+    // A failed announcement must never take the rest of the queue down with it —
+    // the bot can lack Send Messages in the voice channel's text chat.
+    try {
+      await this.currentChannel.send(`skipped **${song.title}** — ${reason}`);
+    } catch (error: unknown) {
+      console.error(`Failed to announce skipped track for guild ${this.guildId}:`, error);
+    }
   }
 
   private async tryAgeRestrictedAudioFallback(playback: PlayerPlaybackAttemptContext): Promise<boolean> {

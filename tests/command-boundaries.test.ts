@@ -340,7 +340,7 @@ describe('/stop', () => {
       expect(player.stop).toHaveBeenCalledOnce();
       expect(player.voiceConnection).toBeNull();
       expect(queue).toEqual([]);
-      expect(reply).toHaveBeenCalledWith('u betcha, stopped');
+      expect(reply).toHaveBeenCalledWith('stopped');
     });
   }
 

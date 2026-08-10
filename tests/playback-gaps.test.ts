@@ -588,6 +588,50 @@ describe('PLAY-14 unplayable queue continuation preservation', () => {
     expect(warning).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    [new YtDlpMediaUnavailableError('video unavailable', 'unavailable'), 'skipped **Unavailable** — YouTube says it\'s unavailable'],
+    [new YtDlpMediaUnavailableError('sign in to confirm your age', 'age-restricted'), 'skipped **Unavailable** — YouTube says it\'s age-restricted'],
+    [{statusCode: 410}, 'skipped **Unavailable** — YouTube says it\'s unavailable'],
+  ])('announces the skipped track rather than dropping it silently (%#)', async (playbackError, expectedMessage) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const send = vi.fn().mockResolvedValue(undefined);
+    const {getStream, player} = makeReadyPlayer();
+    const next = makeQueuedSong('Next playable');
+    player.add(makeQueuedSong('Unavailable'));
+    player.add(next);
+    Object.assign(player, {currentChannel: {send}});
+    getStream
+      .mockRejectedValueOnce(playbackError)
+      .mockResolvedValueOnce(Readable.from([]));
+
+    await player.play();
+
+    expect(send).toHaveBeenCalledOnce();
+    expect(send).toHaveBeenCalledWith(expectedMessage);
+    expect(player.getCurrent()).toBe(next);
+    expect(player.status).toBe(STATUS.PLAYING);
+  });
+
+  it('keeps playing the next track when announcing the skip fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const send = vi.fn().mockRejectedValue(new Error('missing permissions'));
+    const {getStream, player} = makeReadyPlayer();
+    const next = makeQueuedSong('Next playable');
+    player.add(makeQueuedSong('Unavailable'));
+    player.add(next);
+    Object.assign(player, {currentChannel: {send}});
+    getStream
+      .mockRejectedValueOnce(new YtDlpMediaUnavailableError('private video', 'unavailable'))
+      .mockResolvedValueOnce(Readable.from([]));
+
+    await player.play();
+
+    expect(player.getCurrent()).toBe(next);
+    expect(player.status).toBe(STATUS.PLAYING);
+    expect(errorLog).toHaveBeenCalledOnce();
+  });
+
   it('finishes an unavailable final entry in IDLE and schedules only the configured idle timer', async () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     dependencyMocks.getGuildSettings.mockResolvedValue({

@@ -41,7 +41,7 @@ export default class implements Command {
     }
 
     await interaction.reply({
-      content: 'the stop-and-go light is now green',
+      content: 'resumed',
       embeds: [buildPlayingMessageEmbed(player)],
     });
   }
