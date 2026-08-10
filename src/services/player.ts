@@ -658,8 +658,12 @@ export default class {
       const mediaSource = await getYouTubeMediaSource(song.url);
       ffmpegInput = mediaSource.url;
 
-      // Don't cache livestreams or long videos
-      const MAX_CACHE_LENGTH_SECONDS = 30 * 60; // 30 minutes
+      // Don't cache livestreams or very long videos.
+      // Raised from 30 minutes: anything above this streams from YouTube on every
+      // play, forever, so long mixes, DJ sets and full albums never benefit from
+      // the cache and stay exposed to network jitter. Cached audio is Opus at
+      // roughly 1 MB/minute, so a 2 hour track costs ~120 MB against CACHE_LIMIT.
+      const MAX_CACHE_LENGTH_SECONDS = 2 * 60 * 60; // 2 hours
       shouldCacheVideo = !mediaSource.isLive && song.length < MAX_CACHE_LENGTH_SECONDS && !options.seek;
 
       debug(shouldCacheVideo ? 'Caching video' : 'Not caching video');
