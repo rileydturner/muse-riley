@@ -303,8 +303,9 @@ describe('SQLite persistence', () => {
         finished_at: Date | null;
         migration_name: string;
       }>>('SELECT migration_name, finished_at FROM _prisma_migrations ORDER BY migration_name');
-      // Bumped from 19 by the fork's add_playlists_and_history migration.
-      expect(appliedMigrations).toHaveLength(20);
+      // Bumped from 19 by the fork's add_playlists_and_history and
+      // track_length_as_float migrations.
+      expect(appliedMigrations).toHaveLength(21);
       expect(appliedMigrations.every(({finished_at: finishedAt}) => finishedAt !== null)).toBe(true);
       expect(appliedMigrations.map(({migration_name: name}) => name))
         .toContain('20220101155430_migrate_from_sequelize');

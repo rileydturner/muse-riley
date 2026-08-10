@@ -76,8 +76,10 @@ model PlaylistTrack {
   title          String
   artist         String
   url            String
-  length         Int
-  offset         Int
+  // Float, not Int: YouTube reports fractional durations (e.g. 316.898s), and
+  // SponsorBlock trimming subtracts fractional segment lengths from both fields.
+  length         Float
+  offset         Float
   isLive         Boolean
   thumbnailUrl   String?
   source         Int
@@ -96,8 +98,9 @@ model PlayHistory {
   title        String
   artist       String
   url          String
-  length       Int
-  offset       Int
+  // Float for the same reason as PlaylistTrack above.
+  length       Float
+  offset       Float
   isLive       Boolean
   thumbnailUrl String?
   source       Int
